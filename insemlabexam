@@ -1,0 +1,158 @@
+body {
+  background-color: #f3f4f6;
+  font-family: Arial, sans-serif;
+}
+
+.form-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.form-box {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  width: 320px;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #333;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+.error-input {
+  border-color: #e53e3e;
+}
+
+.error-text {
+  color: #e53e3e;
+  font-size: 13px;
+  margin-top: -5px;
+  margin-bottom: 10px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background-color: #007bff;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+button:disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+}
+import React from "react";
+import FormValidation from "./FormValidation";
+import "./App.css";
+
+function App() {
+  return (
+    <div className="App">
+      <FormValidation />
+    </div>
+  );
+}
+
+export default App;
+import React, { useState, useEffect } from "react";
+import "./App.css";
+
+export default function FormValidation() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [isFormValid, setIsFormValid] = useState(false);
+
+  // Email validation
+  const validateEmail = (value) => {
+    const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!value) return "Email is required";
+    if (!pattern.test(value)) return "Please enter a valid email address";
+    return "";
+  };
+
+  useEffect(() => {
+    const error = validateEmail(email);
+    setEmailError(error);
+    setIsFormValid(error === "" && password.length >= 6);
+  }, [email, password]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    alert("Form submitted successfully!");
+  };
+
+  return (
+    <div className="form-container">
+      <form onSubmit={handleSubmit} className="form-box">
+        <h2>Login Form</h2>
+
+        <label>Email:</label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={emailError ? "error-input" : ""}
+          placeholder="Enter your email"
+        />
+        {emailError && <p className="error-text">{emailError}</p>}
+
+        <label>Password:</label>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className={
+            password.length > 0 && password.length < 6 ? "error-input" : ""
+          }
+          placeholder="Enter your password"
+        />
+        {password.length > 0 && password.length < 6 && (
+          <p className="error-text">Password must be at least 6 characters</p>
+        )}
+
+        <button type="submit" disabled={!isFormValid}>
+          Submit
+        </button>
+      </form>
+    </div>
+  );
+}
+import React from "react";
+import ReactDOM from "react-dom/client";
+import "./index.css";
+import App from "./App";
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+
+
